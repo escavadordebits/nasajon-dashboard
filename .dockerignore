@@ -1,0 +1,7 @@
+node_modules
+npm-debug.log
+server_run.log
+server_live.log
+scratch
+.git
+.DS_Store
