@@ -1,0 +1,16 @@
+{
+  "name": "implement-dashboard",
+  "version": "1.0.0",
+  "description": "Dashboard de Contabilidade da Implement IT Solution",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node server.js",
+    "build": "mkdir -p dist/public && cp server.js dist/ && cp package.json dist/ && cp package-lock.json dist/ && cp -r public/* dist/public/ && cp Dockerfile dist/ && cp .dockerignore dist/ && echo 'Build completed successfully!'"
+  },
+  "dependencies": {
+    "cors": "^2.8.5",
+    "express": "^4.19.2",
+    "pg": "^8.11.5"
+  }
+}

@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Implement IT Solution - Dashboard Contábil</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <!-- FontAwesome for icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Stylesheet -->
+    <link rel="stylesheet" href="style.css">
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <img src="logo.png" alt="Implement Logo" class="app-logo">
+            </div>
+            <nav class="sidebar-menu">
+                <a href="#" class="menu-item active" id="menu-dashboard" onclick="switchTab('dashboard')">
+                    <i class="fa-solid fa-chart-line"></i>
+                    <span>Dashboards</span>
+                </a>
+                <a href="#" class="menu-item" id="menu-budget-cashflow" onclick="switchTab('budget-cashflow')">
+                    <i class="fa-solid fa-file-invoice-dollar"></i>
+                    <span>Orçamento e Caixa</span>
+                </a>
+                <a href="#" class="menu-item" id="menu-dashboard-kits" onclick="switchTab('dashboard-kits')">
+                    <i class="fa-solid fa-folder-open"></i>
+                    <span>Kits de Dashboard</span>
+                </a>
+                <a href="#" class="menu-item" id="menu-chat" onclick="switchTab('chat')">
+                    <i class="fa-solid fa-comments"></i>
+                    <span>Assistente de Insights</span>
+                </a>
+            </nav>
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <div class="user-avatar">P</div>
+                    <div class="user-info">
+                        <span class="user-name">Paulo André</span>
+                        <span class="user-role">Administrador</span>
+                    </div>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Main Content Area -->
+        <main class="main-content">
+            <!-- Top Navbar -->
+            <header class="top-navbar">
+                <div class="navbar-left">
+                    <button class="menu-toggle"><i class="fa-solid fa-bars"></i></button>
+                    <h2>Implement IT Solution</h2>
+                </div>
+                <div class="navbar-right">
+                    <button class="nav-action-btn" title="Recarregar" onclick="refreshActiveTab()"><i class="fa-solid fa-rotate"></i></button>
+                    <span class="tenant-tag">Nasajon Demonstração 2</span>
+                </div>
+            </header>
+
+            <!-- Blue Header Banner -->
+            <section class="welcome-banner">
+                <div class="banner-content">
+                    <span class="banner-greeting">Olá, Bem-vindo(a)!</span>
+                    <h1>Tudo que você precisa para acompanhar seus indicadores, em um só lugar.</h1>
+                </div>
+            </section>
+
+            <!-- Tab: Dashboard -->
+            <div id="tab-dashboard" class="tab-content active">
+                <!-- Filters Bar (Only for Dashboard) -->
+                <section class="filters-section">
+                    <div class="filters-container">
+                        <div class="filter-group">
+                            <label for="filter-start-date">Data Início</label>
+                            <input type="date" id="filter-start-date">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-end-date">Data Fim</label>
+                            <input type="date" id="filter-end-date">
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-project">Projeto</label>
+                            <select id="filter-project">
+                                <option value="ALL">Todos os Projetos</option>
+                            </select>
+                        </div>
+                        <div class="filter-group">
+                            <label for="filter-cost-center">Centro de Custo</label>
+                            <select id="filter-cost-center">
+                                <option value="ALL">Todos os Centros</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" onclick="applyFilters()">
+                                <i class="fa-solid fa-filter"></i> Filtrar
+                            </button>
+                            <button class="btn btn-secondary" onclick="clearFilters()">
+                                <i class="fa-solid fa-eraser"></i> Limpar
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- KPI Grid -->
+                <section class="kpi-grid">
+                    <!-- KPI Card 1: Receitas -->
+                    <div class="kpi-card card-receitas" onclick="openModal('recebidas')">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Contas Recebidas</span>
+                            <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-up"></i></div>
+                        </div>
+                        <div class="kpi-body">
+                            <h3 class="kpi-value" id="kpi-receitas">R$ 0,00</h3>
+                            <span class="kpi-desc" id="kpi-receitas-count">0 transações de entrada</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-tag tag-receitas">Receitas</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI Card 2: Despesas -->
+                    <div class="kpi-card card-despesas" onclick="openModal('pagas')">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Contas Pagas</span>
+                            <div class="kpi-icon"><i class="fa-solid fa-arrow-trend-down"></i></div>
+                        </div>
+                        <div class="kpi-body">
+                            <h3 class="kpi-value" id="kpi-despesas">R$ 0,00</h3>
+                            <span class="kpi-desc" id="kpi-despesas-count">0 saídas de caixa</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-tag tag-despesas">Despesas</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI Card 3: Saldo Líquido -->
+                    <div class="kpi-card card-saldo">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Saldo Líquido</span>
+                            <div class="kpi-icon"><i class="fa-solid fa-scale-balanced"></i></div>
+                        </div>
+                        <div class="kpi-body">
+                            <h3 class="kpi-value" id="kpi-saldo">R$ 0,00</h3>
+                            <span class="kpi-desc" id="kpi-saldo-desc">Lucratividade do período</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-tag tag-saldo">Balanço</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI Card 4: Acréscimos -->
+                    <div class="kpi-card card-acrescimos" onclick="openModal('acrescimos')">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Acréscimos</span>
+                            <div class="kpi-icon"><i class="fa-solid fa-circle-exclamation"></i></div>
+                        </div>
+                        <div class="kpi-body">
+                            <h3 class="kpi-value" id="kpi-acrescimos">R$ 0,00</h3>
+                            <span class="kpi-desc">Juros + Multas acumulados</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-tag tag-acrescimos">Penalidades</span>
+                        </div>
+                    </div>
+
+                    <!-- KPI Card 5: Descontos -->
+                    <div class="kpi-card card-descontos" onclick="openModal('descontos')">
+                        <div class="kpi-header">
+                            <span class="kpi-title">Descontos Obtidos</span>
+                            <div class="kpi-icon"><i class="fa-solid fa-tags"></i></div>
+                        </div>
+                        <div class="kpi-body">
+                            <h3 class="kpi-value" id="kpi-descontos">R$ 0,00</h3>
+                            <span class="kpi-desc">Economias em liquidações</span>
+                        </div>
+                        <div class="kpi-footer">
+                            <span class="kpi-tag tag-descontos">Reduções</span>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Charts Layout -->
+                <section class="charts-section">
+                    <div class="chart-container main-chart">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-chart-column"></i> Fluxo de Caixa Mensal (Entradas vs Saídas)</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="monthlyChart"></canvas>
+                        </div>
+                    </div>
+                    <div class="chart-container secondary-chart">
+                        <div class="chart-header">
+                            <h3><i class="fa-solid fa-chart-pie"></i> Distribuição por Origem do Título</h3>
+                        </div>
+                        <div class="chart-body">
+                            <canvas id="originChart"></canvas>
+                        </div>
+                    </div>
+                </section>
+            </div>
+
+            <!-- Tab: Orçamento e Caixa -->
+            <div id="tab-budget-cashflow" class="tab-content">
+                <!-- Subtabs navigation -->
+                <div class="subtabs-bar">
+                    <button class="subtab-btn active" id="subtab-budget" onclick="switchSubTab('budget')">
+                        <i class="fa-solid fa-table-list"></i> Execução Orçamentária
+                    </button>
+                    <button class="subtab-btn" id="subtab-cashflow-project" onclick="switchSubTab('cashflow-project')">
+                        <i class="fa-solid fa-diagram-project"></i> Fluxo de Caixa (Projetos)
+                    </button>
+                    <button class="subtab-btn" id="subtab-cashflow-class" onclick="switchSubTab('cashflow-class')">
+                        <i class="fa-solid fa-tags"></i> Fluxo de Caixa (Classificação)
+                    </button>
+                </div>
+
+                <!-- Filters for Budget and Cashflow -->
+                <section class="filters-section budget-filters">
+                    <div class="filters-container">
+                        <!-- Budget scenario selector (Only for budget execution) -->
+                        <div class="filter-group select-scenario-grp">
+                            <label for="budget-filter-scenario">Cenário Orçamentário</label>
+                            <select id="budget-filter-scenario" onchange="loadBudgetsByScenario()">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <!-- Budget template selector (Only for budget execution) -->
+                        <div class="filter-group select-budget-grp">
+                            <label for="budget-filter-select">Orçamento</label>
+                            <select id="budget-filter-select">
+                                <!-- Populated dynamically -->
+                            </select>
+                        </div>
+                        <!-- Year selector (For cashflow and budget) -->
+                        <div class="filter-group select-year-grp">
+                            <label for="budget-filter-year">Exercício</label>
+                            <select id="budget-filter-year">
+                                <option value="2024" selected>2024</option>
+                                <option value="2025">2025</option>
+                                <option value="2026">2026</option>
+                                <option value="2022">2022</option>
+                                <option value="2021">2021</option>
+                            </select>
+                        </div>
+                        <div class="filter-actions">
+                            <button class="btn btn-primary" onclick="loadBudgetCashflowData()">
+                                <i class="fa-solid fa-arrows-rotate"></i> Carregar Relatório
+                            </button>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Data Table Panel -->
+                <div class="table-card">
+                    <div class="table-card-header">
+                        <h3 id="budget-report-title">Execução Orçamentária - HOLDING</h3>
+                        <div class="table-options">
+                            <span class="view-mode-tag">Modo Realizado e Planejado</span>
+                        </div>
+                    </div>
+                    <div class="table-card-body">
+                        <div id="budget-table-wrapper" class="report-table-responsive">
+                            <!-- Dynamically generated nested table goes here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Kits de Dashboard -->
+            <div id="tab-dashboard-kits" class="tab-content">
+                <div class="kits-header-desc">
+                    <p>Selecione um dos kits e visões salvos anteriormente para configurar o painel automaticamente e analisar cenários pré-configurados.</p>
+                </div>
+                <div class="kits-grid">
+                    <!-- Kit Card 1 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-1">
+                            <div class="mini-chart-mock">
+                                <div class="bar-mock" style="height: 40%"></div>
+                                <div class="bar-mock" style="height: 60%"></div>
+                                <div class="bar-mock" style="height: 35%"></div>
+                                <div class="bar-mock" style="height: 80%"></div>
+                                <div class="bar-mock" style="height: 55%"></div>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-saldo">Contábil, fiscal e tesouraria</span>
+                            <h4>Caixa Mensal por Classificação</h4>
+                            <p>Análise mensal comparativa de todas as movimentações divididas pelas naturezas de receita e despesas.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 17 de mar. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('classificacao')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kit Card 2 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-2">
+                            <div class="mini-chart-mock-line">
+                                <svg viewBox="0 0 100 40" class="svg-line-mock">
+                                    <path d="M 0,25 Q 25,10 50,30 T 100,5" fill="none" stroke="#004B93" stroke-width="2" />
+                                </svg>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-saldo">Contábil, fiscal e tesouraria</span>
+                            <h4>Caixa Mensal por Projeto</h4>
+                            <p>Estrutura de entradas e saídas de caixa divididas proporcionalmente de acordo com a alocação de projetos.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 18 de mar. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('projeto')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kit Card 3 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-3">
+                            <div class="mini-chart-mock-bars">
+                                <div class="vertical-bar-mock yellow" style="height: 70%"></div>
+                                <div class="vertical-bar-mock yellow" style="height: 85%"></div>
+                                <div class="vertical-bar-mock yellow" style="height: 45%"></div>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-receitas">Contábil, fiscal e tesouraria</span>
+                            <h4>TESOURARIA - EVOLUÇÃO DÍVIDA CLIENTES</h4>
+                            <p>Evolução da inadimplência e das faturas abertas versus liquidadas ao longo dos últimos meses.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 1 de fev. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('divida')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kit Card 4 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-4">
+                            <div class="mini-chart-mock-balance">
+                                <div class="bal-bar positive" style="height: 50%"></div>
+                                <div class="bal-bar negative" style="height: 30%"></div>
+                                <div class="bal-bar positive" style="height: 70%"></div>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-saldo">Contábil, fiscal e tesouraria</span>
+                            <h4>TESOURARIA - FLUXO DE CAIXA</h4>
+                            <p>Indicadores consolidados de liquidez e solvabilidade operacional no exercício de 2024.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 15 de mar. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('fluxo')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kit Card 5 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-5">
+                            <div class="mini-chart-mock-pie">
+                                <div class="pie-slice" style="clip-path: polygon(50% 50%, 50% 0, 100% 50%)"></div>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-despesas">Contábil, fiscal e tesouraria</span>
+                            <h4>TESOURARIA - INADIMPLÊNCIA DE CLIENTES</h4>
+                            <p>Índice proporcional de perdas por clientes em atraso de pagamentos e taxas de recuperação.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 20 de abr. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('inadimplencia')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Kit Card 6 -->
+                    <div class="kit-card">
+                        <div class="kit-thumbnail pattern-6">
+                            <div class="mini-chart-mock-kpis">
+                                <div class="mock-kpi-val">R$ 33.153</div>
+                                <div class="mock-kpi-sub">Inadimplência total</div>
+                            </div>
+                        </div>
+                        <div class="kit-info">
+                            <span class="kit-tag tag-saldo">Contábil, fiscal e tesouraria</span>
+                            <h4>TESOURARIA - KPIS INADIMPLÊNCIA</h4>
+                            <p>Cards consolidados e indicadores rápidos de faturas vencidas e em cobrança administrativa.</p>
+                            <div class="kit-footer-meta">
+                                <span><i class="fa-solid fa-clock"></i> 25 de mai. de 2026</span>
+                                <button class="btn btn-primary btn-sm" onclick="applyPresetKit('kpi-inad')">
+                                    <i class="fa-solid fa-eye"></i> Visualizar
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tab: Insights Chat -->
+            <div id="tab-chat" class="tab-content">
+                <section class="chat-wrapper">
+                    <div class="chat-container">
+                        <!-- Chat Sidebar / Info -->
+                        <div class="chat-info-sidebar">
+                            <div class="chat-info-header">
+                                <i class="fa-solid fa-robot"></i>
+                                <h3>Assistente de Insights</h3>
+                            </div>
+                            <p>Eu posso analisar os dados do banco de dados em tempo real. Tente perguntar sobre despesas por projeto, lucros ou centro de custos.</p>
+                            <div class="chat-suggestions">
+                                <span class="suggestion-title">Sugestões de Perguntas:</span>
+                                <button class="suggestion-btn" onclick="sendSuggestedMessage('Qual o resumo do saldo líquido?')">
+                                    <i class="fa-solid fa-hand-holding-dollar"></i> Qual o resumo do saldo líquido?
+                                </button>
+                                <button class="suggestion-btn" onclick="sendSuggestedMessage('Quais projetos possuem os maiores custos?')">
+                                    <i class="fa-solid fa-folder-open"></i> Projetos com maiores custos
+                                </button>
+                                <button class="suggestion-btn" onclick="sendSuggestedMessage('Como está a divisão por centro de custo?')">
+                                    <i class="fa-solid fa-building-user"></i> Divisão por centro de custo
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Chat Messages Screen -->
+                        <div class="chat-main-panel">
+                            <div class="chat-messages" id="chat-messages-box">
+                                <div class="chat-message bot">
+                                    <div class="message-avatar"><i class="fa-solid fa-robot"></i></div>
+                                    <div class="message-content">
+                                        <p>Olá! Sou o assistente inteligente da **Implement IT Solution**. Estou conectado ao banco de dados PostgreSQL e pronto para analisar as informações financeiras. Como posso te ajudar hoje?</p>
+                                    </div>
+                                </div>
+                            </div>
+                            <!-- Chat Input Bar -->
+                            <div class="chat-input-bar">
+                                <input type="text" id="chat-input" placeholder="Pergunte sobre as despesas, projetos ou centro de custo..." onkeydown="handleChatKeyDown(event)">
+                                <button class="chat-send-btn" onclick="sendChatMessage()"><i class="fa-solid fa-paper-plane"></i></button>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </main>
+    </div>
+
+    <!-- Details Modal -->
+    <div class="modal-overlay" id="details-modal">
+        <div class="modal-card">
+            <div class="modal-header">
+                <h3 id="modal-title">Detalhamento dos Lançamentos</h3>
+                <button class="modal-close-btn" onclick="closeModal()"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+            <div class="modal-body">
+                <div class="table-actions">
+                    <input type="text" id="modal-search" placeholder="Buscar favorecido ou documento..." oninput="filterModalTable()">
+                </div>
+                <div class="table-responsive">
+                    <table class="modal-table">
+                        <thead>
+                            <tr>
+                                <th>Data</th>
+                                <th>Documento</th>
+                                <th>Favorecido</th>
+                                <th class="text-right">Valor Original</th>
+                                <th class="text-right">Valor Rateado</th>
+                                <th class="text-right" id="th-specific">Descontos / Penalidades</th>
+                            </tr>
+                        </thead>
+                        <tbody id="modal-table-body">
+                            <!-- Rows loaded dynamically -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- App Logic -->
+    <script src="app.js"></script>
+</body>
+</html>

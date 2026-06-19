@@ -5,7 +5,8 @@
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node server.js"
+    "dev": "node server.js",
+    "build": "mkdir -p dist/public && cp server.js dist/ && cp package.json dist/ && cp package-lock.json dist/ && cp -r public/* dist/public/ && cp Dockerfile dist/ && cp .dockerignore dist/ && echo 'Build completed successfully!'"
   },
   "dependencies": {
     "cors": "^2.8.5",
